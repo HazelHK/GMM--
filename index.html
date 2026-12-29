@@ -17,13 +17,12 @@
         * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
         body { margin: 0; padding: 0; background-color: var(--bg); color: var(--text); padding-bottom: 80px; }
         
-        /* 頂部導航 */
         header { background: var(--card-bg); padding: 15px 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; }
         header h1 { margin: 0; font-size: 1.2rem; color: var(--primary); }
-        .mode-btn { background: #333; color: #fff; border: none; padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; cursor: pointer; }
-        .mode-btn.active { background: var(--primary); }
+        
+        /* 預設完全隱藏管理按鈕 */
+        .mode-btn { display: none; background: var(--primary); color: #fff; border: none; padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; cursor: pointer; }
 
-        /* 容器 */
         .container { max-width: 1000px; margin: 0 auto; padding: 15px; }
 
         /* 賣家後台面板 */
@@ -36,12 +35,10 @@
         .btn-outline { background: transparent; color: var(--primary); border: 1px solid var(--primary); margin-top: 8px; }
         .settings-row { display: flex; gap: 10px; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px dashed var(--border); }
 
-        /* 分類篩選列 */
         .category-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 15px; }
         .cat-chip { background: var(--card-bg); border: 1px solid var(--border); padding: 6px 14px; border-radius: 20px; font-size: 0.9rem; cursor: pointer; white-space: nowrap; }
         .cat-chip.active { background: var(--primary); color: white; border-color: var(--primary); }
 
-        /* 小卡網格 */
         .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 15px; }
         .card { background: var(--card-bg); border-radius: 12px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.06); position: relative; transition: transform 0.15s; border: 2px solid transparent; display: flex; flex-direction: column; }
         .card.selected { border-color: var(--primary); background-color: #fff5f7; }
@@ -57,14 +54,12 @@
         .card.selected .select-btn { background: var(--primary); color: white; }
         .del-btn { position: absolute; top: 8px; right: 8px; background: red; color: white; border: none; border-radius: 50%; width: 24px; height: 24px; font-size: 0.8rem; cursor: pointer; display: none; }
 
-        /* 底部買家購物車列 */
         .cart-bar { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card-bg); padding: 12px 20px; box-shadow: 0 -2px 10px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; z-index: 100; }
         .cart-info { font-size: 0.95rem; }
         .cart-info strong { color: var(--primary); font-size: 1.1rem; }
         .checkout-btn { background: #25D366; color: white; border: none; padding: 10px 18px; border-radius: 25px; font-weight: bold; font-size: 0.95rem; cursor: pointer; }
         .checkout-btn:disabled { background: #ccc; cursor: not-allowed; }
 
-        /* 彈出視窗 (Modal) */
         .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 200; align-items: center; justify-content: center; padding: 15px; }
         .modal-content { background: white; padding: 20px; border-radius: 12px; max-width: 450px; width: 100%; max-height: 85vh; overflow-y: auto; }
         .selected-preview { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0; }
@@ -75,7 +70,7 @@
 
 <header>
     <h1 id="shop-title-display">✨ 我的小卡圖鑑小店</h1>
-    <button class="mode-btn" id="toggle-seller-btn" onclick="toggleSellerMode()">賣家管理</button>
+    <button class="mode-btn" id="toggle-seller-btn" onclick="toggleSellerPanel()">收起後台</button>
 </header>
 
 <div class="container">
@@ -96,7 +91,6 @@
 
         <div class="form-group">
             <label>1. 影相 / 揀選小卡相片</label>
-            <!-- capture="environment" 支援手機直接開後置鏡頭影相 -->
             <input type="file" id="card-image" accept="image/*" capture="environment">
         </div>
         <div class="form-group">
@@ -125,14 +119,10 @@
         </div>
     </div>
 
-    <!-- 分類篩選列 -->
     <div class="category-bar" id="category-bar"></div>
-
-    <!-- 小卡展示區 -->
     <div class="grid" id="card-grid"></div>
 </div>
 
-<!-- 底部買家購物車 -->
 <div class="cart-bar">
     <div class="cart-info">
         已揀 <strong id="selected-count">0</strong> 張 | 總計: <strong id="selected-total">$0</strong>
@@ -140,17 +130,14 @@
     <button class="checkout-btn" id="checkout-btn" disabled onclick="openCheckoutModal()">打包傳送買賣清單 ➔</button>
 </div>
 
-<!-- 買家確認與傳送彈窗 -->
 <div class="modal" id="checkout-modal">
     <div class="modal-content">
         <h3 style="margin-top:0;">🛍️ 確認想買嘅小卡</h3>
         <div class="selected-preview" id="modal-images"></div>
         <textarea id="order-summary-text" rows="6" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ccc; font-size:0.9rem;" readonly></textarea>
-        
         <p style="font-size:0.8rem; color:#666; margin: 8px 0;">
             💡 <strong>傳送相片貼士：</strong>撳下面「下載所選相片」將卡圖存入手機，再撳「WhatsApp 傳送」即可將文字清單連同相片一齊 Send 俾賣家！
         </p>
-
         <button class="btn btn-outline" onclick="downloadSelectedImages()" style="margin-bottom:8px;">📥 1. 一鍵下載所選小卡相片</button>
         <button class="btn" style="background:#25D366; margin-bottom:8px;" onclick="sendToWhatsApp()">💬 2. 跳轉 WhatsApp 傳送清單</button>
         <button class="btn btn-outline" style="border-color:#ccc; color:#666;" onclick="copyOrderText()">📋 複製文字 (適用於 IG DM / Carousell)</button>
@@ -159,34 +146,39 @@
 </div>
 
 <script>
-    // 初始化資料
+    // 🔑 你的專屬網址暗號（之後在網址後面加上 ?admin=8888 即可管理）
+    const SECRET_KEY = "8888";
+
     let cards = JSON.parse(localStorage.getItem('photocards_db')) || [];
     let settings = JSON.parse(localStorage.getItem('photocards_settings')) || { shopName: '✨ 我的小卡圖鑑小店', whatsapp: '' };
     let selectedIds = new Set();
     let currentCategory = '全部';
     let isSellerMode = false;
 
-    // 載入頁面初始化
     window.onload = () => {
         document.getElementById('shop-title-display').innerText = settings.shopName;
         document.getElementById('setting-shop-name').value = settings.shopName;
         document.getElementById('setting-whatsapp').value = settings.whatsapp;
+
+        // 檢查網址是否帶有正確暗號
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('admin') === SECRET_KEY) {
+            isSellerMode = true;
+            document.getElementById('seller-panel').style.display = 'block';
+            document.getElementById('toggle-seller-btn').style.display = 'block';
+        }
+
         renderCategories();
         renderCards();
     };
 
-    // 切換賣家模式
-    function toggleSellerMode() {
+    function toggleSellerPanel() {
         isSellerMode = !isSellerMode;
-        const panel = document.getElementById('seller-panel');
-        const btn = document.getElementById('toggle-seller-btn');
-        panel.style.display = isSellerMode ? 'block' : 'none';
-        btn.classList.toggle('active', isSellerMode);
-        btn.innerText = isSellerMode ? '完成管理' : '賣家管理';
-        renderCards(); // 重新渲染以顯示/隱藏刪除掣
+        document.getElementById('seller-panel').style.display = isSellerMode ? 'block' : 'none';
+        document.getElementById('toggle-seller-btn').innerText = isSellerMode ? '收起後台' : '展開後台';
+        renderCards();
     }
 
-    // 儲存小店設定
     function saveSettings() {
         settings.shopName = document.getElementById('setting-shop-name').value || '✨ 我的小卡圖鑑小店';
         settings.whatsapp = document.getElementById('setting-whatsapp').value.replace(/\D/g, '');
@@ -194,7 +186,6 @@
         document.getElementById('shop-title-display').innerText = settings.shopName;
     }
 
-    // 圖片壓縮處理 (避免手機影相太大爆容量)
     function compressImage(file, callback) {
         const reader = new FileReader();
         reader.onload = function(e) {
@@ -214,7 +205,6 @@
         reader.readAsDataURL(file);
     }
 
-    // 新增小卡
     function addCard() {
         const fileInput = document.getElementById('card-image');
         const category = document.getElementById('card-category').value.trim() || '未分類';
@@ -228,30 +218,19 @@
         }
 
         compressImage(fileInput.files[0], (base64Img) => {
-            const newCard = {
-                id: Date.now().toString(),
-                image: base64Img,
-                category,
-                name,
-                price,
-                desc
-            };
+            const newCard = { id: Date.now().toString(), image: base64Img, category, name, price, desc };
             cards.unshift(newCard);
             saveDB();
-            
-            // 清空表單
             fileInput.value = '';
             document.getElementById('card-name').value = '';
             document.getElementById('card-price').value = '';
             document.getElementById('card-desc').value = '';
-            
             renderCategories();
             renderCards();
             alert('上架成功！');
         });
     }
 
-    // 刪除小卡
     function deleteCard(id, event) {
         event.stopPropagation();
         if (confirm('確定要刪除呢張小卡？')) {
@@ -272,16 +251,11 @@
         }
     }
 
-    // 渲染分類列
     function renderCategories() {
         const cats = ['全部', ...new Set(cards.map(c => c.category))];
         const bar = document.getElementById('category-bar');
         const datalist = document.getElementById('category-list');
-        
-        bar.innerHTML = cats.map(cat => `
-            <div class="cat-chip ${cat === currentCategory ? 'active' : ''}" onclick="selectCategory('${cat}')">${cat}</div>
-        `).join('');
-
+        bar.innerHTML = cats.map(cat => `<div class="cat-chip ${cat === currentCategory ? 'active' : ''}" onclick="selectCategory('${cat}')">${cat}</div>`).join('');
         datalist.innerHTML = cats.filter(c => c !== '全部').map(cat => `<option value="${cat}">`).join('');
     }
 
@@ -291,16 +265,13 @@
         renderCards();
     }
 
-    // 渲染小卡列表
     function renderCards() {
         const grid = document.getElementById('card-grid');
         const filtered = currentCategory === '全部' ? cards : cards.filter(c => c.category === currentCategory);
-
         if (filtered.length === 0) {
-            grid.innerHTML = '<p style="grid-column:1/-1; text-align:center; color:#888; padding:40px 0;">暫時未有小卡，請撳右上角「賣家管理」影相上架！</p>';
+            grid.innerHTML = '<p style="grid-column:1/-1; text-align:center; color:#888; padding:40px 0;">暫時未有小卡上架～</p>';
             return;
         }
-
         grid.innerHTML = filtered.map(card => {
             const isSelected = selectedIds.has(card.id);
             return `
@@ -325,18 +296,13 @@
         }).join('');
     }
 
-    // 買家多選切換
     function toggleSelect(id) {
-        if (selectedIds.has(id)) {
-            selectedIds.delete(id);
-        } else {
-            selectedIds.add(id);
-        }
+        if (selectedIds.has(id)) selectedIds.delete(id);
+        else selectedIds.add(id);
         renderCards();
         updateCartBar();
     }
 
-    // 更新底部購物車狀態
     function updateCartBar() {
         const selectedCards = cards.filter(c => selectedIds.has(c.id));
         const total = selectedCards.reduce((sum, c) => sum + c.price, 0);
@@ -345,28 +311,19 @@
         document.getElementById('checkout-btn').disabled = selectedCards.length === 0;
     }
 
-    // 開啟結算打包視窗
     function openCheckoutModal() {
         const selectedCards = cards.filter(c => selectedIds.has(c.id));
         const total = selectedCards.reduce((sum, c) => sum + c.price, 0);
-
         document.getElementById('modal-images').innerHTML = selectedCards.map(c => `<img src="${c.image}" title="${c.name}">`).join('');
-
         let text = `你好！我想收以下小卡：\n\n`;
-        selectedCards.forEach((c, idx) => {
-            text += `${idx + 1}. [${c.category}] ${c.name} - $${c.price}\n`;
-        });
+        selectedCards.forEach((c, idx) => { text += `${idx + 1}. [${c.category}] ${c.name} - $${c.price}\n`; });
         text += `\n總共：${selectedCards.length} 張小卡\n總金額：$${total}\n請問仲有冇？`;
-
         document.getElementById('order-summary-text').value = text;
         document.getElementById('checkout-modal').style.display = 'flex';
     }
 
-    function closeCheckoutModal() {
-        document.getElementById('checkout-modal').style.display = 'none';
-    }
+    function closeCheckoutModal() { document.getElementById('checkout-modal').style.display = 'none'; }
 
-    // 一鍵下載所選小卡圖片
     function downloadSelectedImages() {
         const selectedCards = cards.filter(c => selectedIds.has(c.id));
         selectedCards.forEach((c, index) => {
@@ -381,7 +338,6 @@
         });
     }
 
-    // 跳轉 WhatsApp
     function sendToWhatsApp() {
         const text = encodeURIComponent(document.getElementById('order-summary-text').value);
         const phone = settings.whatsapp;
@@ -389,7 +345,6 @@
         window.open(url, '_blank');
     }
 
-    // 複製文字
     function copyOrderText() {
         const textarea = document.getElementById('order-summary-text');
         textarea.select();
@@ -397,7 +352,6 @@
         alert('已複製買賣清單！你可以直接貼上到 IG DM 或 Carousell 傳送俾賣家。');
     }
 
-    // 匯出與匯入功能
     function exportData() {
         const dataStr = JSON.stringify({ cards, settings });
         const blob = new Blob([dataStr], { type: 'application/json' });
@@ -422,9 +376,7 @@
                     localStorage.setItem('photocards_settings', JSON.stringify(settings));
                     location.reload();
                 }
-            } catch (err) {
-                alert('檔案格式錯誤！');
-            }
+            } catch (err) { alert('檔案格式錯誤！'); }
         };
         reader.readAsText(file);
     }
