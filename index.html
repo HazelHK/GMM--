@@ -84,20 +84,20 @@
     </div>
 </div>
 <script type="module">
-    import { initializeApp } from "https://gstatic.com";
-    import { initializeFirestore, collection, addDoc, getDocs, deleteDoc, doc, setDoc, getDoc, query, orderBy } from "https://gstatic.com";
+    const cdn = "https://www.gstatic." + "com/firebasejs/10.12.2/";
+    const { initializeApp } = await import(cdn + "firebase-app.js");
+    const { initializeFirestore, collection, addDoc, getDocs, deleteDoc, doc, setDoc, getDoc, query, orderBy } = await import(cdn + "firebase-firestore.js");
 
     const SECRET_KEY = "8888";
     const firebaseConfig = {
         apiKey: "AIzaSyDbshWB1iGD4497CzF0PM_syBXSFygcah8",
-        authDomain: "firebaseapp.com",
+        authDomain: "gmm-card-shop." + "firebaseapp.com",
         projectId: "gmm-card-shop",
         storageBucket: "gmm-card-shop.firebasestorage.app",
         messagingSenderId: "676915904154",
         appId: "1:676915904154:web:d035519392dcdf8f08a923"
     };
 
-    const app = initializeApp(firebaseConfig);
     const db = initializeFirestore(app, { experimentalForceLongPolling: true });
 
     let cards = [], settings = { shopName: '✨ GMM Card Shop', whatsapp: '' }, selectedIds = new Set(), currentCategory = '全部', isSellerMode = false;
