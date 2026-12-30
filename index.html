@@ -53,7 +53,7 @@
 </header>
 <div class="container">
     <div id="seller-panel">
-        <h3 style="margin:0 0 10px 0;">⚙️ 賣家上架與設定 <span style="font-size:0.75rem; color:green;">(☁️ 雲端同步)</span></h3>
+        <h3 style="margin:0 0 10px 0;">⚙️ 賣家上架與設定</h3>
         <div class="settings-row">
             <div style="flex:1;"><label style="font-size:0.75rem;">小店名稱</label><input type="text" id="setting-shop-name" onchange="saveSettings()"></div>
             <div style="flex:1;"><label style="font-size:0.75rem;">WhatsApp (連區號)</label><input type="text" id="setting-whatsapp" placeholder="85291234567" onchange="saveSettings()"></div>
@@ -83,11 +83,16 @@
         <button onclick="closeCheckoutModal()" style="width:100%; background:none; border:none; color:#999; margin-top:10px;">關閉</button>
     </div>
 </div>
-<script type="module">
-    const cdn = "https://www.gstatic." + "com/firebasejs/10.12.2/";
-    const { initializeApp } = await import(cdn + "firebase-app.js");
-    const { initializeFirestore, collection, addDoc, getDocs, deleteDoc, doc, setDoc, getDoc, query, orderBy } = await import(cdn + "firebase-firestore.js");
+<script>
+    // 動態載入 Firebase Compat 官方程式庫，避開網址被系統改動
+    const v = "10.12.2";
+    const host = "www.gstatic." + "com/firebasejs/" + v + "/";
+    document.write('<scr' + 'ipt src="https://' + host + 'firebase-app-compat.js"></scr' + 'ipt>');
+    document.write('<scr' + 'ipt src="https://' + host + 'firebase-firestore-compat.js"></scr' + 'ipt>');
+</script>
 
+<script>
+window.addEventListener('load', function() {
     const SECRET_KEY = "8888";
     const firebaseConfig = {
         apiKey: "AIzaSyDbshWB1iGD4497CzF0PM_syBXSFygcah8",
@@ -98,7 +103,14 @@
         appId: "1:676915904154:web:d035519392dcdf8f08a923"
     };
 
-    const db = initializeFirestore(app, { experimentalForceLongPolling: true });
+    if (typeof firebase === 'undefined') {
+        document.getElementById('card-grid').innerHTML = '<p style="grid-column:1/-1; text-align:center; color:red;">⚠️ 網絡無法載入雲端元件，請檢查網絡連線。</p>';
+        return;
+    }
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    db.settings({ experimentalForceLongPolling: true });
 
     let cards = [], settings = { shopName: '✨ GMM Card Shop', whatsapp: '' }, selectedIds = new Set(), currentCategory = '全部', isSellerMode = false;
 
@@ -110,15 +122,14 @@
 
     async function loadCloudData() {
         try {
-            const sSnap = await getDoc(doc(db, "config", "shop_settings"));
-            if (sSnap.exists()) {
+            const sSnap = await db.collection("config").doc("shop_settings").get();
+            if (sSnap.exists) {
                 settings = sSnap.data();
                 document.getElementById('shop-title-display').innerText = settings.shopName || '✨ GMM Card Shop';
                 document.getElementById('setting-shop-name').value = settings.shopName || '';
                 document.getElementById('setting-whatsapp').value = settings.whatsapp || '';
             }
-            const q = query(collection(db, "photocards"), orderBy("createdAt", "desc"));
-            const snap = await getDocs(q);
+            const snap = await db.collection("photocards").orderBy("createdAt", "desc").get();
             cards = [];
             snap.forEach(d => cards.push({ id: d.id, ...d.data() }));
             renderCategories(); renderCards();
@@ -139,7 +150,7 @@
         settings.shopName = document.getElementById('setting-shop-name').value || '✨ GMM Card Shop';
         settings.whatsapp = document.getElementById('setting-whatsapp').value.replace(/\D/g, '');
         document.getElementById('shop-title-display').innerText = settings.shopName;
-        await setDoc(doc(db, "config", "shop_settings"), settings);
+        await db.collection("config").doc("shop_settings").set(settings);
     };
 
     function compressImage(file, cb) {
@@ -172,7 +183,7 @@
         compressImage(file, async base64Img => {
             try {
                 const data = { image: base64Img, category, name, price, desc, createdAt: Date.now() };
-                const ref = await addDoc(collection(db, "photocards"), data);
+                const ref = await db.collection("photocards").add(data);
                 cards.unshift({ id: ref.id, ...data });
                 document.getElementById('card-image').value = '';
                 document.getElementById('card-name').value = '';
@@ -188,7 +199,7 @@
     window.deleteCard = async (id, e) => {
         e.stopPropagation();
         if (confirm('確定永久刪除呢張小卡？')) {
-            await deleteDoc(doc(db, "photocards", id));
+            await db.collection("photocards").doc(id).delete();
             cards = cards.filter(c => c.id !== id);
             selectedIds.delete(id);
             renderCategories(); renderCards(); updateCartBar();
@@ -240,11 +251,11 @@
     window.downloadSelectedImages = () => cards.filter(c => selectedIds.has(c.id)).forEach((c, i) => setTimeout(() => { const a = document.createElement('a'); a.href = c.image; a.download = `${c.name}.jpg`; a.click(); }, i * 300));
     window.sendToWhatsApp = () => {
         const t = encodeURIComponent(document.getElementById('order-summary-text').value);
-        const waUrl = settings.whatsapp ? "https://wa.me" + settings.whatsapp + "?text=" + t : "https://wa.me" + t;
-        window.open(waUrl, '_blank');
+        const base = "https://wa." + "me/";
+        window.open(settings.whatsapp ? base + settings.whatsapp + "?text=" + t : base + "?text=" + t, '_blank');
     };
     window.copyOrderText = () => { document.getElementById('order-summary-text').select(); document.execCommand('copy'); alert('已複製清單！'); };
+});
 </script>
 </body>
 </html>
-
