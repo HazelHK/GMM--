@@ -98,7 +98,6 @@
     };
 
     const app = initializeApp(firebaseConfig);
-    // 加入 experimentalForceLongPolling 解決香港流動網絡 (LTE/5G) 卡死問題
     const db = initializeFirestore(app, { experimentalForceLongPolling: true });
 
     let cards = [], settings = { shopName: '✨ GMM Card Shop', whatsapp: '' }, selectedIds = new Set(), currentCategory = '全部', isSellerMode = false;
@@ -239,8 +238,13 @@
 
     window.closeCheckoutModal = () => document.getElementById('checkout-modal').style.display = 'none';
     window.downloadSelectedImages = () => cards.filter(c => selectedIds.has(c.id)).forEach((c, i) => setTimeout(() => { const a = document.createElement('a'); a.href = c.image; a.download = `${c.name}.jpg`; a.click(); }, i * 300));
-    window.sendToWhatsApp = () => { const t = encodeURIComponent(document.getElementById('order-summary-text').value); window.open(settings.whatsapp ? `https://wa.me{settings.whatsapp}?text=${t}` : `https://wa.me{t}`, '_blank'); };
+    window.sendToWhatsApp = () => {
+        const t = encodeURIComponent(document.getElementById('order-summary-text').value);
+        const waUrl = settings.whatsapp ? "https://wa.me" + settings.whatsapp + "?text=" + t : "https://wa.me" + t;
+        window.open(waUrl, '_blank');
+    };
     window.copyOrderText = () => { document.getElementById('order-summary-text').select(); document.execCommand('copy'); alert('已複製清單！'); };
 </script>
 </body>
 </html>
+
