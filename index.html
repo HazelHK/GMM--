@@ -5,157 +5,92 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>小卡圖鑑 & 買賣小店</title>
     <style>
-        :root {
-            --primary: #ff6b8b;
-            --primary-dark: #e85575;
-            --bg: #f8f9fa;
-            --card-bg: #ffffff;
-            --text: #333333;
-            --gray: #6c757d;
-            --border: #e0e0e0;
-        }
-        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
-        body { margin: 0; padding: 0; background-color: var(--bg); color: var(--text); padding-bottom: 80px; }
-        
-        header { background: var(--card-bg); padding: 15px 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; }
+        :root { --primary: #ff6b8b; --bg: #f8f9fa; --card: #ffffff; --text: #333; --gray: #666; --border: #e0e0e0; }
+        * { box-sizing: border-box; font-family: -apple-system, sans-serif; }
+        body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 80px; }
+        header { background: var(--card); padding: 15px 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; }
         header h1 { margin: 0; font-size: 1.2rem; color: var(--primary); }
-        
-        .mode-btn { display: none; background: var(--primary); color: #fff; border: none; padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; cursor: pointer; }
-
+        .mode-btn { display: none; background: var(--primary); color: #fff; border: none; padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; }
         .container { max-width: 1000px; margin: 0 auto; padding: 15px; }
-
-        /* 賣家後台面板 */
-        #seller-panel { display: none; background: var(--card-bg); padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 20px; border: 2px solid var(--primary); }
-        .form-group { margin-bottom: 12px; }
-        .form-group label { display: block; font-size: 0.9rem; font-weight: bold; margin-bottom: 5px; }
-        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; }
-        .btn { background: var(--primary); color: white; border: none; padding: 10px 18px; border-radius: 8px; font-size: 0.95rem; font-weight: bold; cursor: pointer; width: 100%; }
-        .btn:hover { background: var(--primary-dark); }
-        .btn:disabled { background: #ccc; cursor: not-allowed; }
+        #seller-panel { display: none; background: var(--card); padding: 18px; border-radius: 12px; margin-bottom: 20px; border: 2px solid var(--primary); }
+        .form-group { margin-bottom: 10px; }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: bold; margin-bottom: 4px; }
+        .form-group input, .form-group textarea { width: 100%; padding: 9px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; }
+        .btn { background: var(--primary); color: #fff; border: none; padding: 10px; border-radius: 8px; font-size: 0.95rem; font-weight: bold; width: 100%; cursor: pointer; }
+        .btn:disabled { background: #ccc; }
         .btn-outline { background: transparent; color: var(--primary); border: 1px solid var(--primary); margin-top: 8px; }
-        .settings-row { display: flex; gap: 10px; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px dashed var(--border); }
-
+        .settings-row { display: flex; gap: 8px; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px dashed var(--border); }
         .category-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 15px; }
-        .cat-chip { background: var(--card-bg); border: 1px solid var(--border); padding: 6px 14px; border-radius: 20px; font-size: 0.9rem; cursor: pointer; white-space: nowrap; }
-        .cat-chip.active { background: var(--primary); color: white; border-color: var(--primary); }
-
-        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 15px; }
-        .card { background: var(--card-bg); border-radius: 12px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.06); position: relative; transition: transform 0.15s; border: 2px solid transparent; display: flex; flex-direction: column; }
-        .card.selected { border-color: var(--primary); background-color: #fff5f7; }
-        .card-img-wrap { width: 100%; aspect-ratio: 3/4; background: #eee; position: relative; overflow: hidden; }
+        .cat-chip { background: var(--card); border: 1px solid var(--border); padding: 6px 14px; border-radius: 20px; font-size: 0.9rem; white-space: nowrap; }
+        .cat-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 12px; }
+        .card { background: var(--card); border-radius: 12px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.06); position: relative; border: 2px solid transparent; display: flex; flex-direction: column; }
+        .card.selected { border-color: var(--primary); background: #fff5f7; }
+        .card-img-wrap { width: 100%; aspect-ratio: 3/4; background: #eee; position: relative; }
         .card-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
-        .card-badge { position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,0.65); color: white; font-size: 0.75rem; padding: 3px 8px; border-radius: 10px; }
+        .card-badge { position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,0.65); color: #fff; font-size: 0.75rem; padding: 3px 8px; border-radius: 10px; }
         .card-body { padding: 10px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; }
         .card-title { font-weight: bold; font-size: 0.95rem; margin: 0 0 4px 0; }
         .card-desc { font-size: 0.8rem; color: var(--gray); margin: 0 0 8px 0; white-space: pre-wrap; }
-        .card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
+        .card-footer { display: flex; justify-content: space-between; align-items: center; }
         .card-price { color: var(--primary); font-weight: bold; font-size: 1.05rem; }
-        .select-btn { background: #f0f0f0; border: none; padding: 5px 10px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; font-weight: bold; }
-        .card.selected .select-btn { background: var(--primary); color: white; }
-        .del-btn { position: absolute; top: 8px; right: 8px; background: red; color: white; border: none; border-radius: 50%; width: 26px; height: 26px; font-size: 0.85rem; cursor: pointer; display: none; z-index: 10; }
-
-        .cart-bar { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card-bg); padding: 12px 20px; box-shadow: 0 -2px 10px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; z-index: 100; }
-        .cart-info { font-size: 0.95rem; }
-        .cart-info strong { color: var(--primary); font-size: 1.1rem; }
-        .checkout-btn { background: #25D366; color: white; border: none; padding: 10px 18px; border-radius: 25px; font-weight: bold; font-size: 0.95rem; cursor: pointer; }
-        .checkout-btn:disabled { background: #ccc; cursor: not-allowed; }
-
+        .select-btn { background: #f0f0f0; border: none; padding: 5px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: bold; }
+        .card.selected .select-btn { background: var(--primary); color: #fff; }
+        .del-btn { position: absolute; top: 8px; right: 8px; background: red; color: #fff; border: none; border-radius: 50%; width: 26px; height: 26px; display: none; z-index: 10; }
+        .cart-bar { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); padding: 12px 20px; box-shadow: 0 -2px 10px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center; z-index: 100; }
+        .checkout-btn { background: #25D366; color: #fff; border: none; padding: 10px 18px; border-radius: 25px; font-weight: bold; font-size: 0.95rem; }
+        .checkout-btn:disabled { background: #ccc; }
         .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 200; align-items: center; justify-content: center; padding: 15px; }
-        .modal-content { background: white; padding: 20px; border-radius: 12px; max-width: 450px; width: 100%; max-height: 85vh; overflow-y: auto; }
+        .modal-content { background: #fff; padding: 20px; border-radius: 12px; max-width: 450px; width: 100%; max-height: 85vh; overflow-y: auto; }
         .selected-preview { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0; }
         .selected-preview img { width: 60px; height: 80px; object-fit: cover; border-radius: 6px; border: 1px solid #ddd; }
-        .cloud-badge { font-size: 0.75rem; background: #e8f5e9; color: #2e7d32; padding: 3px 8px; border-radius: 12px; display: inline-block; margin-bottom: 10px; }
     </style>
 </head>
 <body>
-
 <header>
     <h1 id="shop-title-display">✨ GMM Card Shop</h1>
     <button class="mode-btn" id="toggle-seller-btn" onclick="toggleSellerPanel()">收起後台</button>
 </header>
-
 <div class="container">
-    <!-- 賣家後台 -->
     <div id="seller-panel">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-            <h3 style="margin-top:0; margin-bottom:5px;">⚙️ 賣家上架與設定</h3>
-            <span class="cloud-badge">☁️ 已連接雲端資料庫</span>
-        </div>
-        
+        <h3 style="margin:0 0 10px 0;">⚙️ 賣家上架與設定 <span style="font-size:0.75rem; color:green;">(☁️ 雲端同步)</span></h3>
         <div class="settings-row">
-            <div style="flex:1;">
-                <label style="font-size:0.8rem;">小店名稱</label>
-                <input type="text" id="setting-shop-name" placeholder="例如：GMM Card Shop" onchange="saveSettings()">
-            </div>
-            <div style="flex:1;">
-                <label style="font-size:0.8rem;">接收訂單 WhatsApp (連區號)</label>
-                <input type="text" id="setting-whatsapp" placeholder="例如：85291234567" onchange="saveSettings()">
-            </div>
+            <div style="flex:1;"><label style="font-size:0.75rem;">小店名稱</label><input type="text" id="setting-shop-name" onchange="saveSettings()"></div>
+            <div style="flex:1;"><label style="font-size:0.75rem;">WhatsApp (連區號)</label><input type="text" id="setting-whatsapp" placeholder="85291234567" onchange="saveSettings()"></div>
         </div>
-
-        <div class="form-group">
-            <label>1. 影相 / 揀選小卡相片</label>
-            <input type="file" id="card-image" accept="image/*" capture="environment">
-        </div>
-        <div class="form-group">
-            <label>2. 分類（揀現有或直接打字新增分類）</label>
-            <input type="text" id="card-category" list="category-list" placeholder="例如：GMM / 泰星 / 專輯卡 / 特典">
-            <datalist id="category-list"></datalist>
-        </div>
-        <div class="form-group">
-            <label>3. 小卡名稱 / 編號</label>
-            <input type="text" id="card-name" placeholder="例如：小卡 #01">
-        </div>
-        <div class="form-group">
-            <label>4. 價錢 (HKD $)</label>
-            <input type="number" id="card-price" placeholder="例如：50">
-        </div>
-        <div class="form-group">
-            <label>5. 卡況 / 交易描述</label>
-            <textarea id="card-desc" rows="2" placeholder="例如：默認廠瑕、對光無損、包平郵 / 觀塘線面交"></textarea>
-        </div>
+        <div class="form-group"><label>1. 影相 / 揀相</label><input type="file" id="card-image" accept="image/*" capture="environment"></div>
+        <div class="form-group"><label>2. 分類</label><input type="text" id="card-category" list="category-list" placeholder="例如：GMM / 專卡 / 特典"><datalist id="category-list"></datalist></div>
+        <div class="form-group"><label>3. 小卡名稱</label><input type="text" id="card-name" placeholder="例如：小卡 #01"></div>
+        <div class="form-group"><label>4. 價錢 ($)</label><input type="number" id="card-price" placeholder="50"></div>
+        <div class="form-group"><label>5. 描述</label><textarea id="card-desc" rows="2" placeholder="默認廠瑕、包平郵"></textarea></div>
         <button class="btn" id="upload-btn" onclick="addCard()">➕ 上架小卡到雲端</button>
     </div>
-
     <div class="category-bar" id="category-bar"></div>
-    <div class="grid" id="card-grid">
-        <p style="grid-column:1/-1; text-align:center; color:#888; padding:40px 0;">⏳ 正在從雲端載入小卡...</p>
-    </div>
+    <div class="grid" id="card-grid"><p style="grid-column:1/-1; text-align:center; color:#888; padding:40px 0;">⏳ 正在連接雲端...</p></div>
 </div>
-
 <div class="cart-bar">
-    <div class="cart-info">
-        已揀 <strong id="selected-count">0</strong> 張 | 總計: <strong id="selected-total">$0</strong>
-    </div>
-    <button class="checkout-btn" id="checkout-btn" disabled onclick="openCheckoutModal()">打包傳送買賣清單 ➔</button>
+    <div>已揀 <strong id="selected-count" style="color:var(--primary);">0</strong> 張 | 總計: <strong id="selected-total" style="color:var(--primary);">$0</strong></div>
+    <button class="checkout-btn" id="checkout-btn" disabled onclick="openCheckoutModal()">打包傳送清單 ➔</button>
 </div>
-
 <div class="modal" id="checkout-modal">
     <div class="modal-content">
         <h3 style="margin-top:0;">🛍️ 確認想買嘅小卡</h3>
         <div class="selected-preview" id="modal-images"></div>
-        <textarea id="order-summary-text" rows="6" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ccc; font-size:0.9rem;" readonly></textarea>
-        <p style="font-size:0.8rem; color:#666; margin: 8px 0;">
-            💡 <strong>傳送相片貼士：</strong>撳下面「下載所選相片」將卡圖存入手機，再撳「WhatsApp 傳送」即可將文字清單連同相片一齊 Send 俾賣家！
-        </p>
-        <button class="btn btn-outline" onclick="downloadSelectedImages()" style="margin-bottom:8px;">📥 1. 一鍵下載所選小卡相片</button>
-        <button class="btn" style="background:#25D366; margin-bottom:8px;" onclick="sendToWhatsApp()">💬 2. 跳轉 WhatsApp 傳送清單</button>
-        <button class="btn btn-outline" style="border-color:#ccc; color:#666;" onclick="copyOrderText()">📋 複製文字 (適用於 IG DM / Carousell)</button>
-        <button onclick="closeCheckoutModal()" style="width:100%; background:none; border:none; color:#999; margin-top:12px; cursor:pointer;">關閉視窗</button>
+        <textarea id="order-summary-text" rows="5" style="width:100%; padding:8px; border-radius:8px; border:1px solid #ccc;" readonly></textarea>
+        <button class="btn btn-outline" onclick="downloadSelectedImages()" style="margin-bottom:8px;">📥 1. 下載所選小卡相片</button>
+        <button class="btn" style="background:#25D366; margin-bottom:8px;" onclick="sendToWhatsApp()">💬 2. 跳轉 WhatsApp 傳送</button>
+        <button class="btn btn-outline" style="border-color:#ccc; color:#666;" onclick="copyOrderText()">📋 複製文字 (IG / Carousell)</button>
+        <button onclick="closeCheckoutModal()" style="width:100%; background:none; border:none; color:#999; margin-top:10px;">關閉</button>
     </div>
 </div>
-
 <script type="module">
     import { initializeApp } from "https://gstatic.com";
-    import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, setDoc, getDoc, query, orderBy } from "https://gstatic.com";
+    import { initializeFirestore, collection, addDoc, getDocs, deleteDoc, doc, setDoc, getDoc, query, orderBy } from "https://gstatic.com";
 
-    // 🔑 你的專屬網址暗號
     const SECRET_KEY = "8888";
-
-    // ☁️ 你的 Firebase 設定碼
     const firebaseConfig = {
         apiKey: "AIzaSyDbshWB1iGD4497CzF0PM_syBXSFygcah8",
-        authDomain: "gmm-card-shop.firebaseapp.com",
+        authDomain: "firebaseapp.com",
         projectId: "gmm-card-shop",
         storageBucket: "gmm-card-shop.firebasestorage.app",
         messagingSenderId: "676915904154",
@@ -163,253 +98,149 @@
     };
 
     const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
+    // 加入 experimentalForceLongPolling 解決香港流動網絡 (LTE/5G) 卡死問題
+    const db = initializeFirestore(app, { experimentalForceLongPolling: true });
 
-    let cards = [];
-    let settings = { shopName: '✨ GMM Card Shop', whatsapp: '' };
-    let selectedIds = new Set();
-    let currentCategory = '全部';
-    let isSellerMode = false;
+    let cards = [], settings = { shopName: '✨ GMM Card Shop', whatsapp: '' }, selectedIds = new Set(), currentCategory = '全部', isSellerMode = false;
 
-    // 檢查網址暗號
-    const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get('admin') === SECRET_KEY) {
+    if (new URLSearchParams(window.location.search).get('admin') === SECRET_KEY) {
         isSellerMode = true;
         document.getElementById('seller-panel').style.display = 'block';
         document.getElementById('toggle-seller-btn').style.display = 'block';
     }
 
-    // 載入雲端資料
     async function loadCloudData() {
         try {
-            // 讀取小店設定
-            const settingsSnap = await getDoc(doc(db, "config", "shop_settings"));
-            if (settingsSnap.exists()) {
-                settings = settingsSnap.data();
+            const sSnap = await getDoc(doc(db, "config", "shop_settings"));
+            if (sSnap.exists()) {
+                settings = sSnap.data();
                 document.getElementById('shop-title-display').innerText = settings.shopName || '✨ GMM Card Shop';
                 document.getElementById('setting-shop-name').value = settings.shopName || '';
                 document.getElementById('setting-whatsapp').value = settings.whatsapp || '';
             }
-
-            // 讀取所有小卡
             const q = query(collection(db, "photocards"), orderBy("createdAt", "desc"));
-            const querySnapshot = await getDocs(q);
+            const snap = await getDocs(q);
             cards = [];
-            querySnapshot.forEach((docItem) => {
-                cards.push({ id: docItem.id, ...docItem.data() });
-            });
-
-            renderCategories();
-            renderCards();
-        } catch (error) {
-            console.error(error);
-            document.getElementById('card-grid').innerHTML = `<p style="grid-column:1/-1; text-align:center; color:red; padding:30px;">⚠️ 雲端連接失敗，請確保已在 Firebase 開啟 Firestore Database（測試模式）。</p>`;
+            snap.forEach(d => cards.push({ id: d.id, ...d.data() }));
+            renderCategories(); renderCards();
+        } catch (e) {
+            document.getElementById('card-grid').innerHTML = `<p style="grid-column:1/-1; text-align:center; color:red; padding:30px;">⚠️ 載入失敗：${e.message}</p>`;
         }
     }
-
     loadCloudData();
 
-    // 綁定全域函數供 HTML 按鈕呼叫
-    window.toggleSellerPanel = function() {
+    window.toggleSellerPanel = () => {
         isSellerMode = !isSellerMode;
         document.getElementById('seller-panel').style.display = isSellerMode ? 'block' : 'none';
         document.getElementById('toggle-seller-btn').innerText = isSellerMode ? '收起後台' : '展開後台';
         renderCards();
     };
 
-    window.saveSettings = async function() {
+    window.saveSettings = async () => {
         settings.shopName = document.getElementById('setting-shop-name').value || '✨ GMM Card Shop';
         settings.whatsapp = document.getElementById('setting-whatsapp').value.replace(/\D/g, '');
         document.getElementById('shop-title-display').innerText = settings.shopName;
-        try {
-            await setDoc(doc(db, "config", "shop_settings"), settings);
-        } catch (e) {
-            alert('設定儲存失敗，請檢查資料庫權限。');
-        }
+        await setDoc(doc(db, "config", "shop_settings"), settings);
     };
 
-    function compressImage(file, callback) {
+    function compressImage(file, cb) {
         const reader = new FileReader();
-        reader.onload = function(e) {
+        reader.onload = e => {
             const img = new Image();
-            img.onload = function() {
+            img.onload = () => {
                 const canvas = document.createElement('canvas');
-                const MAX_WIDTH = 550; // 最佳雲端儲存大小
-                const scaleSize = MAX_WIDTH / img.width;
-                canvas.width = MAX_WIDTH;
-                canvas.height = img.height * scaleSize;
-                const ctx = canvas.getContext('2d');
-                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                callback(canvas.toDataURL('image/jpeg', 0.72));
+                const scale = 550 / img.width;
+                canvas.width = 550; canvas.height = img.height * scale;
+                canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                cb(canvas.toDataURL('image/jpeg', 0.72));
             };
             img.src = e.target.result;
         };
         reader.readAsDataURL(file);
     }
 
-    window.addCard = function() {
-        const fileInput = document.getElementById('card-image');
+    window.addCard = () => {
+        const file = document.getElementById('card-image').files[0];
         const category = document.getElementById('card-category').value.trim() || '未分類';
         const name = document.getElementById('card-name').value.trim();
         const price = parseFloat(document.getElementById('card-price').value);
         const desc = document.getElementById('card-desc').value.trim();
         const btn = document.getElementById('upload-btn');
 
-        if (!fileInput.files[0] || !name || isNaN(price)) {
-            alert('請確保已揀選相片、輸入小卡名稱同價錢！');
-            return;
-        }
+        if (!file || !name || isNaN(price)) return alert('請揀相、輸入名稱同價錢！');
+        btn.disabled = true; btn.innerText = '⏳ 上傳中...';
 
-        btn.disabled = true;
-        btn.innerText = '⏳ 正在上傳到雲端...';
-
-        compressImage(fileInput.files[0], async (base64Img) => {
+        compressImage(file, async base64Img => {
             try {
-                const newCardData = {
-                    image: base64Img,
-                    category,
-                    name,
-                    price,
-                    desc,
-                    createdAt: Date.now()
-                };
-                const docRef = await addDoc(collection(db, "photocards"), newCardData);
-                cards.unshift({ id: docRef.id, ...newCardData });
-
-                fileInput.value = '';
+                const data = { image: base64Img, category, name, price, desc, createdAt: Date.now() };
+                const ref = await addDoc(collection(db, "photocards"), data);
+                cards.unshift({ id: ref.id, ...data });
+                document.getElementById('card-image').value = '';
                 document.getElementById('card-name').value = '';
                 document.getElementById('card-price').value = '';
                 document.getElementById('card-desc').value = '';
-
-                renderCategories();
-                renderCards();
+                renderCategories(); renderCards();
                 alert('✅ 上架成功！已永久保存到雲端。');
-            } catch (e) {
-                alert('❌ 上傳失敗，請檢查 Firebase Firestore Database 係咪已經開通（測試模式）。');
-            } finally {
-                btn.disabled = false;
-                btn.innerText = '➕ 上架小卡到雲端';
-            }
+            } catch (e) { alert('❌ 上傳失敗：' + e.message); }
+            finally { btn.disabled = false; btn.innerText = '➕ 上架小卡到雲端'; }
         });
     };
 
-    window.deleteCard = async function(id, event) {
-        event.stopPropagation();
-        if (confirm('確定要從雲端永久刪除呢張小卡？')) {
-            try {
-                await deleteDoc(doc(db, "photocards", id));
-                cards = cards.filter(c => c.id !== id);
-                selectedIds.delete(id);
-                renderCategories();
-                renderCards();
-                updateCartBar();
-            } catch (e) {
-                alert('刪除失敗，請重試。');
-            }
+    window.deleteCard = async (id, e) => {
+        e.stopPropagation();
+        if (confirm('確定永久刪除呢張小卡？')) {
+            await deleteDoc(doc(db, "photocards", id));
+            cards = cards.filter(c => c.id !== id);
+            selectedIds.delete(id);
+            renderCategories(); renderCards(); updateCartBar();
         }
     };
 
     function renderCategories() {
         const cats = ['全部', ...new Set(cards.map(c => c.category))];
-        const bar = document.getElementById('category-bar');
-        const datalist = document.getElementById('category-list');
-        bar.innerHTML = cats.map(cat => `<div class="cat-chip ${cat === currentCategory ? 'active' : ''}" onclick="selectCategory('${cat}')">${cat}</div>`).join('');
-        datalist.innerHTML = cats.filter(c => c !== '全部').map(cat => `<option value="${cat}">`).join('');
+        document.getElementById('category-bar').innerHTML = cats.map(c => `<div class="cat-chip ${c === currentCategory ? 'active' : ''}" onclick="selectCategory('${c}')">${c}</div>`).join('');
+        document.getElementById('category-list').innerHTML = cats.filter(c => c !== '全部').map(c => `<option value="${c}">`).join('');
     }
 
-    window.selectCategory = function(cat) {
-        currentCategory = cat;
-        renderCategories();
-        renderCards();
-    };
+    window.selectCategory = c => { currentCategory = c; renderCategories(); renderCards(); };
 
     function renderCards() {
         const grid = document.getElementById('card-grid');
-        const filtered = currentCategory === '全部' ? cards : cards.filter(c => c.category === currentCategory);
-        if (filtered.length === 0) {
-            grid.innerHTML = '<p style="grid-column:1/-1; text-align:center; color:#888; padding:40px 0;">暫時未有小卡上架～</p>';
-            return;
-        }
-        grid.innerHTML = filtered.map(card => {
-            const isSelected = selectedIds.has(card.id);
-            return `
-                <div class="card ${isSelected ? 'selected' : ''}" onclick="toggleSelect('${card.id}')">
-                    <div class="card-img-wrap">
-                        <img src="${card.image}" alt="${card.name}">
-                        <span class="card-badge">${card.category}</span>
-                        <button class="del-btn" style="display:${isSellerMode ? 'block' : 'none'}" onclick="deleteCard('${card.id}', event)">✕</button>
-                    </div>
-                    <div class="card-body">
-                        <div>
-                            <h4 class="card-title">${card.name}</h4>
-                            <p class="card-desc">${card.desc || '無特別備註'}</p>
-                        </div>
-                        <div class="card-footer">
-                            <span class="card-price">$${card.price}</span>
-                            <button class="select-btn">${isSelected ? '✓ 已揀選' : '+ 揀選'}</button>
-                        </div>
-                    </div>
-                </div>
-            `;
+        const list = currentCategory === '全部' ? cards : cards.filter(c => c.category === currentCategory);
+        if (!list.length) { grid.innerHTML = '<p style="grid-column:1/-1; text-align:center; color:#888; padding:40px 0;">暫時未有小卡上架～</p>'; return; }
+        grid.innerHTML = list.map(c => {
+            const sel = selectedIds.has(c.id);
+            return `<div class="card ${sel ? 'selected' : ''}" onclick="toggleSelect('${c.id}')">
+                <div class="card-img-wrap"><img src="${c.image}"><span class="card-badge">${c.category}</span>
+                <button class="del-btn" style="display:${isSellerMode ? 'block' : 'none'}" onclick="deleteCard('${c.id}', event)">✕</button></div>
+                <div class="card-body"><div><h4 class="card-title">${c.name}</h4><p class="card-desc">${c.desc || '無備註'}</p></div>
+                <div class="card-footer"><span class="card-price">$${c.price}</span><button class="select-btn">${sel ? '✓ 已揀' : '+ 揀選'}</button></div></div>
+            </div>`;
         }).join('');
     }
 
-    window.toggleSelect = function(id) {
-        if (selectedIds.has(id)) selectedIds.delete(id);
-        else selectedIds.add(id);
-        renderCards();
-        updateCartBar();
-    };
+    window.toggleSelect = id => { selectedIds.has(id) ? selectedIds.delete(id) : selectedIds.add(id); renderCards(); updateCartBar(); };
 
     function updateCartBar() {
-        const selectedCards = cards.filter(c => selectedIds.has(c.id));
-        const total = selectedCards.reduce((sum, c) => sum + c.price, 0);
-        document.getElementById('selected-count').innerText = selectedCards.length;
-        document.getElementById('selected-total').innerText = `$${total}`;
-        document.getElementById('checkout-btn').disabled = selectedCards.length === 0;
+        const sel = cards.filter(c => selectedIds.has(c.id));
+        document.getElementById('selected-count').innerText = sel.length;
+        document.getElementById('selected-total').innerText = `$${sel.reduce((s, c) => s + c.price, 0)}`;
+        document.getElementById('checkout-btn').disabled = !sel.length;
     }
 
-    window.openCheckoutModal = function() {
-        const selectedCards = cards.filter(c => selectedIds.has(c.id));
-        const total = selectedCards.reduce((sum, c) => sum + c.price, 0);
-        document.getElementById('modal-images').innerHTML = selectedCards.map(c => `<img src="${c.image}" title="${c.name}">`).join('');
-        let text = `你好！我想收以下小卡：\n\n`;
-        selectedCards.forEach((c, idx) => { text += `${idx + 1}. [${c.category}] ${c.name} - $${c.price}\n`; });
-        text += `\n總共：${selectedCards.length} 張小卡\n總金額：$${total}\n請問仲有冇？`;
-        document.getElementById('order-summary-text').value = text;
+    window.openCheckoutModal = () => {
+        const sel = cards.filter(c => selectedIds.has(c.id));
+        document.getElementById('modal-images').innerHTML = sel.map(c => `<img src="${c.image}">`).join('');
+        let txt = `你好！我想收以下小卡：\n\n` + sel.map((c, i) => `${i + 1}. [${c.category}] ${c.name} - $${c.price}`).join('\n');
+        txt += `\n\n總共：${sel.length} 張 | 總金額：$${sel.reduce((s, c) => s + c.price, 0)}\n請問仲有冇？`;
+        document.getElementById('order-summary-text').value = txt;
         document.getElementById('checkout-modal').style.display = 'flex';
     };
 
-    window.closeCheckoutModal = function() { document.getElementById('checkout-modal').style.display = 'none'; };
-
-    window.downloadSelectedImages = function() {
-        const selectedCards = cards.filter(c => selectedIds.has(c.id));
-        selectedCards.forEach((c, index) => {
-            setTimeout(() => {
-                const a = document.createElement('a');
-                a.href = c.image;
-                a.download = `${c.category}_${c.name}.jpg`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-            }, index * 300);
-        });
-    };
-
-    window.sendToWhatsApp = function() {
-        const text = encodeURIComponent(document.getElementById('order-summary-text').value);
-        const phone = settings.whatsapp;
-        const url = phone ? `https://wa.me{phone}?text=${text}` : `https://wa.me{text}`;
-        window.open(url, '_blank');
-    };
-
-    window.copyOrderText = function() {
-        const textarea = document.getElementById('order-summary-text');
-        textarea.select();
-        document.execCommand('copy');
-        alert('已複製買賣清單！你可以直接貼上到 IG DM 或 Carousell 傳送俾賣家。');
-    };
+    window.closeCheckoutModal = () => document.getElementById('checkout-modal').style.display = 'none';
+    window.downloadSelectedImages = () => cards.filter(c => selectedIds.has(c.id)).forEach((c, i) => setTimeout(() => { const a = document.createElement('a'); a.href = c.image; a.download = `${c.name}.jpg`; a.click(); }, i * 300));
+    window.sendToWhatsApp = () => { const t = encodeURIComponent(document.getElementById('order-summary-text').value); window.open(settings.whatsapp ? `https://wa.me{settings.whatsapp}?text=${t}` : `https://wa.me{t}`, '_blank'); };
+    window.copyOrderText = () => { document.getElementById('order-summary-text').select(); document.execCommand('copy'); alert('已複製清單！'); };
 </script>
 </body>
 </html>
-
